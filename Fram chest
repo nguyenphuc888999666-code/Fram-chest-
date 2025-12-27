@@ -1,0 +1,81 @@
+local Players = game:GetService("Players")
+local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "PhucEzChest"
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,320,0,220)
+main.Position = UDim2.new(0.5,-160,0.5,-110)
+main.BackgroundColor3 = Color3.fromRGB(20,20,20)
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,20)
+
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1,0,0,55)
+title.BackgroundTransparency = 1
+title.Text = "Phúc ez ⚡"
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+title.TextColor3 = Color3.new(1,1,1)
+
+local function button(text,y)
+	local b = Instance.new("TextButton", main)
+	b.Size = UDim2.new(0.9,0,0,55)
+	b.Position = UDim2.new(0.05,0,0,y)
+	b.Text = text
+	b.Font = Enum.Font.GothamBold
+	b.TextScaled = true
+	b.TextColor3 = Color3.new(1,1,1)
+	b.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	b.BorderSizePixel = 0
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,16)
+	return b
+end
+
+local farmBtn = button("Farm Chest",70)
+local hopBtn  = button("Sang Server",140)
+
+local farming = false
+
+local function hrp()
+	return player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+end
+
+task.spawn(function()
+	while task.wait() do
+		if farming then
+			for _,v in ipairs(workspace:GetDescendants()) do
+				if not farming then break end
+				if v:IsA("BasePart") and v.Name:lower():find("chest") then
+					local h = hrp()
+					if h then
+						h.CFrame = v.CFrame + Vector3.new(0,3,0)
+						task.wait(0.2)
+					end
+				end
+			end
+		end
+	end
+end)
+
+farmBtn.MouseButton1Click:Connect(function()
+	farming = not farming
+	farmBtn.Text = farming and "Stop Farm" or "Farm Chest"
+end)
+
+hopBtn.MouseButton1Click:Connect(function()
+	local data = HttpService:JSONDecode(
+		game:HttpGet("https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?limit=100")
+	)
+	for _,s in pairs(data.data) do
+		if s.playing < s.maxPlayers then
+			TeleportService:TeleportToPlaceInstance(game.PlaceId, s.id, player)
+			break
+		end
+	end
+end)
